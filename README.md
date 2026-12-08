@@ -1,5 +1,5 @@
 # SQL-DataWarehouse-Project
-Create Datawarehouse using SQLerver using ETL methods, data integration &amp; data analytics
+Create Datawarehouse using SQLerver using ETL methods, data integration & data analytics
 # Data Warehouse and Analytics Project
 
 Welcome to the **Data Warehouse and Analytics Project** repository! 🚀  
