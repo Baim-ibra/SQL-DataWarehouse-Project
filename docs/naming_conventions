@@ -1,0 +1,95 @@
+# Naming Conventions
+
+This document outlines the naming conventions used across the **Data Warehouse and Analytics Project** (SQL Server / Medallion Architecture). Consistent naming improves readability, maintainability, and collaboration across data engineering and analytics teams.
+
+---
+
+## 1. General Principles
+
+- **Case Style**: Use **`snake_case`** with all lowercase letters and underscores (`_`) to separate words.
+- **Language**: Use **English** for all database objects (schemas, tables, views, columns, stored procedures).
+- **Avoid Reserved Words**: Do not use SQL reserved keywords (e.g., `order`, `date`, `user`, `group`) as standalone object or column names.
+- **Descriptive & Clear**: Avoid ambiguous abbreviations unless explicitly defined in the standards below.
+
+---
+
+## 2. Table & View Naming Conventions
+
+### Bronze Layer (`bronze.*`)
+Tables in the Bronze Layer mirror the exact structure of the raw source systems (CRM and ERP).
+- **Pattern**: `<source_system>_<entity>`
+  - `<source_system>`: Origin system name (`crm`, `erp`).
+  - `<entity>`: Original table or file name from the source system.
+- **Examples**:
+  - `bronze.crm_cust_info`
+  - `bronze.crm_prd_info`
+  - `bronze.crm_sales_details`
+  - `bronze.erp_cust_az12`
+  - `bronze.erp_loc_a101`
+  - `bronze.erp_px_cat_g1v2`
+
+### Silver Layer (`silver.*`)
+Tables in the Silver Layer retain the source-system lineage while containing cleansed, standardized, and typed data.
+- **Pattern**: `<source_system>_<entity>`
+- **Examples**:
+  - `silver.crm_cust_info`
+  - `silver.crm_prd_info`
+  - `silver.crm_sales_details`
+  - `silver.erp_cust_az12`
+  - `silver.erp_loc_a101`
+  - `silver.erp_px_cat_g1v2`
+
+### Gold Layer (`gold.*`)
+Views in the Gold Layer are modeled as a **Star Schema** using business-friendly names.
+- **Pattern**: `<category>_<entity>`
+  - `<category>`: Object role in the Star Schema (`dim` for dimension tables, `fact` for fact tables, `report` for reporting views).
+  - `<entity>`: Business entity name (plural for dimensions, descriptive event for facts).
+- **Examples**:
+  - `gold.dim_customers` — Customer dimension view
+  - `gold.dim_products` — Product dimension view
+  - `gold.fact_sales` — Sales transactions fact view
+
+---
+
+## 3. Column Naming Conventions
+
+### Surrogate Keys (Gold Layer)
+Primary keys generated in the data warehouse for dimension tables (using `ROW_NUMBER()`).
+- **Pattern**: `<table_singular>_key`
+- **Examples**:
+  - `customer_key` (in `gold.dim_customers` and `gold.fact_sales`)
+  - `product_key` (in `gold.dim_products` and `gold.fact_sales`)
+
+### Technical / Metadata Columns
+System-generated columns used for auditing, lineage, and ETL monitoring.
+- **Pattern**: `dwh_<column_name>`
+- **Examples**:
+  - `dwh_create_date` — Timestamp indicating when the record was loaded into the Silver Layer.
+
+### Dates & Timestamps
+- In **Gold Layer**, use descriptive names ending with `_date`.
+  - Examples: `order_date`, `shipping_date`, `due_date`, `birthdate`, `create_date`, `start_date`.
+
+---
+
+## 4. Stored Procedure Naming Conventions
+
+Stored procedures used to orchestrate batch loading and transformations follow the layer they populate.
+- **Pattern**: `load_<layer>`
+- **Examples**:
+  - `bronze.load_bronze` — Truncates and bulk-inserts raw CSV files into the Bronze Layer.
+  - `silver.load_silver` — Cleanses, transforms, and loads data from Bronze into the Silver Layer.
+
+---
+
+## 5. Summary Reference
+
+| Layer | Object Type | Naming Pattern | Example |
+| :--- | :--- | :--- | :--- |
+| **Bronze** | Table | `<source>_<entity>` | `bronze.crm_cust_info` |
+| **Silver** | Table | `<source>_<entity>` | `silver.crm_cust_info` |
+| **Gold** | View (Dimension) | `dim_<entity>` | `gold.dim_customers` |
+| **Gold** | View (Fact) | `fact_<entity>` | `gold.fact_sales` |
+| **ETL** | Stored Procedure | `load_<layer>` | `bronze.load_bronze` |
+| **Metadata** | Audit Column | `dwh_<column>` | `dwh_create_date` |
+| **Key** | Surrogate Key | `<entity>_key` | `customer_key`, `product_key` |
